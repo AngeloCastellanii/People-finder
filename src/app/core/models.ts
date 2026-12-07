@@ -3,12 +3,17 @@ export interface ActionResult {
   error?: string;
 }
 
+export type Gender = 'female' | 'male' | 'other';
+export type LookingFor = 'female' | 'male' | 'both';
+
 export interface Profile {
   id: string;
   name: string;
   email: string;
   bio: string;
   avatarUrl: string | null;
+  gender: Gender;
+  lookingFor: LookingFor;
 }
 
 export type FriendshipStatus = 'pending' | 'accepted' | 'rejected' | 'passed';

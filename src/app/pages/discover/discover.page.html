@@ -29,7 +29,7 @@
         <img [src]="current.avatarUrl || 'assets/icon/avatar-placeholder.svg'" [alt]="current.name" />
         <div class="meta">
           <h2>{{ current.name }}</h2>
-          <p>{{ current.bio || 'Sin bio todavía' }}</p>
+          <p>{{ labelFor(current) }} · {{ current.bio || 'Sin bio todavía' }}</p>
         </div>
       </div>
 

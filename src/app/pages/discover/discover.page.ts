@@ -9,6 +9,7 @@ import {
 } from '@ionic/angular';
 
 import { FriendsService } from '../../core/friends.service';
+import { genderLabel } from '../../core/matching';
 import type { Profile } from '../../core/models';
 
 @Component({
@@ -94,5 +95,9 @@ export class DiscoverPage {
       transform: `translateX(${x}px) rotate(${rot}deg)`,
       opacity: String(1 - Math.min(0.35, Math.abs(x) / 400)),
     };
+  }
+
+  labelFor(person: Profile): string {
+    return genderLabel(person.gender);
   }
 }

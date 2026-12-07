@@ -4,14 +4,18 @@ import { mapAuthError } from './auth-errors';
 import { LIMITS } from './limits';
 import { mapProfile } from './mappers';
 import { MediaService } from './media.service';
-import type { ActionResult, Profile } from './models';
+import type { ActionResult, Gender, LookingFor, Profile } from './models';
 import { isSupabaseConfigured, supabase } from './supabase';
 import { normalizeText } from './text';
 import {
+  asGender,
+  asLookingFor,
   clipText,
   validateBio,
   validateEmail,
+  validateGender,
   validateImageFile,
+  validateLookingFor,
   validateName,
   validatePassword,
 } from './validation';
@@ -57,6 +61,8 @@ export class AuthService {
     email: string;
     password: string;
     bio: string;
+    gender: string;
+    lookingFor: string;
     avatar?: File | null;
   }): Promise<ActionResult> {
     if (!isSupabaseConfigured) {
@@ -87,6 +93,14 @@ export class AuthService {
       endAuthRequest(false);
       return { ok: false, error: bioCheck.error };
     }
+    if (!validateGender(input.gender)) {
+      endAuthRequest(false);
+      return { ok: false, error: 'Elige tu género.' };
+    }
+    if (!validateLookingFor(input.lookingFor)) {
+      endAuthRequest(false);
+      return { ok: false, error: 'Elige a quién te gustaría conocer.' };
+    }
     if (input.avatar) {
       const imageCheck = validateImageFile(input.avatar);
       if (!imageCheck.ok) {
@@ -98,12 +112,14 @@ export class AuthService {
     const name = normalizeText(input.name);
     const email = normalizeText(input.email).toLowerCase();
     const bio = normalizeText(input.bio);
+    const gender: Gender = input.gender;
+    const lookingFor: LookingFor = input.lookingFor;
 
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
         password: input.password,
-        options: { data: { name, bio } },
+        options: { data: { name, bio, gender, looking_for: lookingFor } },
       });
       if (error) {
         endAuthRequest(true);
@@ -138,6 +154,8 @@ export class AuthService {
         email,
         bio,
         avatarUrl,
+        gender,
+        lookingFor,
       });
       this.user.set(profile);
       endAuthRequest(false);
@@ -201,6 +219,8 @@ export class AuthService {
     name: string;
     email: string;
     bio: string;
+    gender: string;
+    lookingFor: string;
     password?: string;
     avatar?: File | null;
   }): Promise<ActionResult> {
@@ -224,10 +244,18 @@ export class AuthService {
     if (!bioCheck.ok) {
       return { ok: false, error: bioCheck.error };
     }
+    if (!validateGender(input.gender)) {
+      return { ok: false, error: 'Elige tu género.' };
+    }
+    if (!validateLookingFor(input.lookingFor)) {
+      return { ok: false, error: 'Elige a quién te gustaría conocer.' };
+    }
 
     const name = normalizeText(input.name);
     const email = normalizeText(input.email).toLowerCase();
     const bio = normalizeText(input.bio);
+    const gender: Gender = input.gender;
+    const lookingFor: LookingFor = input.lookingFor;
 
     try {
       if (input.password && input.password.length > 0) {
@@ -256,7 +284,7 @@ export class AuthService {
 
       const { error: authError } = await supabase.auth.updateUser({
         email: email !== current.email ? email : undefined,
-        data: { name, bio, avatar_url: avatarUrl },
+        data: { name, bio, avatar_url: avatarUrl, gender, looking_for: lookingFor },
       });
       if (authError) {
         return { ok: false, error: mapAuthError(authError) };
@@ -269,6 +297,8 @@ export class AuthService {
           email,
           bio,
           avatar_url: avatarUrl,
+          gender,
+          looking_for: lookingFor,
           updated_at: new Date().toISOString(),
         })
         .eq('id', current.id)
@@ -348,9 +378,11 @@ export class AuthService {
     const bio = typeof metadata?.['bio'] === 'string' ? normalizeText(metadata['bio']) : '';
     const avatarUrl =
       typeof metadata?.['avatar_url'] === 'string' ? (metadata['avatar_url'] as string) : null;
+    const gender = asGender(metadata?.['gender']);
+    const lookingFor = asLookingFor(metadata?.['looking_for']);
     const profile =
       (await this.fetchProfile(id)) ??
-      (await this.ensureProfile({ id, name, email, bio, avatarUrl }));
+      (await this.ensureProfile({ id, name, email, bio, avatarUrl, gender, lookingFor }));
     this.user.set(profile);
   }
 
@@ -368,24 +400,34 @@ export class AuthService {
     email: string;
     bio: string;
     avatarUrl: string | null;
+    gender: Gender;
+    lookingFor: LookingFor;
   }): Promise<Profile | null> {
     const existing = await this.fetchProfile(input.id);
     if (existing) {
-      if (
-        input.avatarUrl &&
-        input.avatarUrl !== existing.avatarUrl
-      ) {
+      const patch: Record<string, unknown> = {
+        updated_at: new Date().toISOString(),
+      };
+      if (input.avatarUrl && input.avatarUrl !== existing.avatarUrl) {
+        patch['avatar_url'] = input.avatarUrl;
+      }
+      if (input.bio && input.bio !== existing.bio) {
+        patch['bio'] = input.bio;
+      }
+      if (input.gender !== existing.gender) {
+        patch['gender'] = input.gender;
+      }
+      if (input.lookingFor !== existing.lookingFor) {
+        patch['looking_for'] = input.lookingFor;
+      }
+      if (Object.keys(patch).length > 1) {
         const { data } = await supabase
           .from('profiles')
-          .update({
-            avatar_url: input.avatarUrl,
-            bio: input.bio || existing.bio,
-            updated_at: new Date().toISOString(),
-          })
+          .update(patch)
           .eq('id', input.id)
           .select('*')
           .single();
-        return mapProfile(data);
+        return mapProfile(data) ?? existing;
       }
       return existing;
     }
@@ -397,6 +439,8 @@ export class AuthService {
         email: input.email,
         bio: clipText(input.bio, LIMITS.bio.max),
         avatar_url: input.avatarUrl,
+        gender: input.gender,
+        looking_for: input.lookingFor,
       })
       .select('*')
       .single();

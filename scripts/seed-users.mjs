@@ -25,30 +25,30 @@ if (!url || !anon) {
 const PASSWORD = 'Prueba123';
 
 const people = [
-  { name: 'Ana Ruiz', bio: 'Me gusta el café y las series.' },
-  { name: 'Bruno Díaz', bio: 'Gym, fútbol y buena conversación.' },
-  { name: 'Camila Soto', bio: 'Diseño, fotos y viajes cortos.' },
-  { name: 'Diego Vargas', bio: 'Programo y cocino los fines de semana.' },
-  { name: 'Elena Mora', bio: 'Libros, playlists y mates.' },
-  { name: 'Facundo Ríos', bio: 'Música en vivo y asados.' },
-  { name: 'Gabriela Paz', bio: 'Running y podcasts.' },
-  { name: 'Hugo Medina', bio: 'Cine, café y board games.' },
-  { name: 'Isabel Torres', bio: 'Arte, museos y street food.' },
-  { name: 'Julián Castro', bio: 'Basket y videojuegos.' },
-  { name: 'Karina López', bio: 'Yoga, plantas y series coreanas.' },
-  { name: 'Lucas Fernández', bio: 'Surf cuando hay olas.' },
-  { name: 'Marina Ortiz', bio: 'Fotografía y cafés escondidos.' },
-  { name: 'Nicolás Bravo', bio: 'Emprendo y escucho jazz.' },
-  { name: 'Olivia Núñez', bio: 'Idiomas y trekking.' },
-  { name: 'Pablo Herrera', bio: 'Ciclismo y cocina italiana.' },
-  { name: 'Renata Silva', bio: 'Danza y teatro independiente.' },
-  { name: 'Santiago Vega', bio: 'Historia, ajedrez y cerveza artesanal.' },
-  { name: 'Valentina Cruz', bio: 'Ilustración y gatos.' },
-  { name: 'Walter Peña', bio: 'Motos, rutas y podcasts tech.' },
-  { name: 'Ximena Rojas', bio: 'Ciencia, documentales y té.' },
-  { name: 'Yago Beltrán', bio: 'Skate y fotografía urbana.' },
-  { name: 'Zoe Aguilar', bio: 'Moda circular y playas.' },
-  { name: 'Andrés Paredes', bio: 'Negocios, running y networking.' },
+  { name: 'Ana Ruiz', bio: 'Me gusta el café y las series.', gender: 'female', lookingFor: 'both' },
+  { name: 'Bruno Díaz', bio: 'Gym, fútbol y buena conversación.', gender: 'male', lookingFor: 'female' },
+  { name: 'Camila Soto', bio: 'Diseño, fotos y viajes cortos.', gender: 'female', lookingFor: 'male' },
+  { name: 'Diego Vargas', bio: 'Programo y cocino los fines de semana.', gender: 'male', lookingFor: 'both' },
+  { name: 'Elena Mora', bio: 'Libros, playlists y mates.', gender: 'female', lookingFor: 'female' },
+  { name: 'Facundo Ríos', bio: 'Música en vivo y asados.', gender: 'male', lookingFor: 'male' },
+  { name: 'Gabriela Paz', bio: 'Running y podcasts.', gender: 'female', lookingFor: 'both' },
+  { name: 'Hugo Medina', bio: 'Cine, café y board games.', gender: 'male', lookingFor: 'female' },
+  { name: 'Isabel Torres', bio: 'Arte, museos y street food.', gender: 'female', lookingFor: 'both' },
+  { name: 'Julián Castro', bio: 'Basket y videojuegos.', gender: 'male', lookingFor: 'both' },
+  { name: 'Karina López', bio: 'Yoga, plantas y series coreanas.', gender: 'female', lookingFor: 'male' },
+  { name: 'Lucas Fernández', bio: 'Surf cuando hay olas.', gender: 'male', lookingFor: 'female' },
+  { name: 'Marina Ortiz', bio: 'Fotografía y cafés escondidos.', gender: 'female', lookingFor: 'both' },
+  { name: 'Nicolás Bravo', bio: 'Emprendo y escucho jazz.', gender: 'male', lookingFor: 'both' },
+  { name: 'Olivia Núñez', bio: 'Idiomas y trekking.', gender: 'female', lookingFor: 'male' },
+  { name: 'Pablo Herrera', bio: 'Ciclismo y cocina italiana.', gender: 'male', lookingFor: 'female' },
+  { name: 'Renata Silva', bio: 'Danza y teatro independiente.', gender: 'female', lookingFor: 'both' },
+  { name: 'Santiago Vega', bio: 'Historia, ajedrez y cerveza artesanal.', gender: 'male', lookingFor: 'both' },
+  { name: 'Valentina Cruz', bio: 'Ilustración y gatos.', gender: 'female', lookingFor: 'female' },
+  { name: 'Walter Peña', bio: 'Motos, rutas y podcasts tech.', gender: 'male', lookingFor: 'male' },
+  { name: 'Ximena Rojas', bio: 'Ciencia, documentales y té.', gender: 'female', lookingFor: 'both' },
+  { name: 'Yago Beltrán', bio: 'Skate y fotografía urbana.', gender: 'male', lookingFor: 'both' },
+  { name: 'Zoe Aguilar', bio: 'Moda circular y playas.', gender: 'other', lookingFor: 'both' },
+  { name: 'Andrés Paredes', bio: 'Negocios, running y networking.', gender: 'male', lookingFor: 'female' },
 ];
 
 function avatarUrl(name) {
@@ -59,7 +59,7 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function createUser(person, index) {
+async function upsertUser(person, index) {
   const email = `demo${String(index + 1).padStart(2, '0')}@circulo.test`;
   const client = createClient(url, anon, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -75,6 +75,8 @@ async function createUser(person, index) {
         name: person.name,
         bio: person.bio,
         avatar_url: avatarUrl(person.name),
+        gender: person.gender,
+        looking_for: person.lookingFor,
       },
     },
   });
@@ -91,23 +93,33 @@ async function createUser(person, index) {
     userId = signUp.data.user.id;
   }
 
-  const { error: profileError } = await client
-    .from('profiles')
-    .upsert({
-      id: userId,
-      name: person.name,
-      email,
-      bio: person.bio,
-      avatar_url: avatarUrl(person.name),
-      updated_at: new Date().toISOString(),
-    });
+  const { error: profileError } = await client.from('profiles').upsert({
+    id: userId,
+    name: person.name,
+    email,
+    bio: person.bio,
+    avatar_url: avatarUrl(person.name),
+    gender: person.gender,
+    looking_for: person.lookingFor,
+    updated_at: new Date().toISOString(),
+  });
 
   if (profileError) {
     throw new Error(`${email} perfil: ${profileError.message}`);
   }
 
+  await client.auth.updateUser({
+    data: {
+      name: person.name,
+      bio: person.bio,
+      avatar_url: avatarUrl(person.name),
+      gender: person.gender,
+      looking_for: person.lookingFor,
+    },
+  });
+
   await client.auth.signOut({ scope: 'local' });
-  return { id: userId, email, name: person.name };
+  return { id: userId, email, name: person.name, gender: person.gender, lookingFor: person.lookingFor };
 }
 
 async function asUser(email) {
@@ -167,19 +179,19 @@ async function sendMessage(fromEmail, chatId, body) {
 }
 
 async function main() {
-  console.log(`Creando ${people.length} usuarios de prueba...`);
+  console.log(`Creando/actualizando ${people.length} usuarios de prueba...`);
   const created = [];
 
   for (let i = 0; i < people.length; i += 1) {
     process.stdout.write(`[${i + 1}/${people.length}] ${people[i].name}... `);
     try {
-      const user = await createUser(people[i], i);
+      const user = await upsertUser(people[i], i);
       created.push(user);
       console.log(`OK (${user.email})`);
     } catch (error) {
       console.log(`FAIL ${error.message}`);
     }
-    await sleep(1200);
+    await sleep(900);
   }
 
   if (created.length < 4) {
@@ -189,7 +201,6 @@ async function main() {
 
   console.log('\nCreando amistades, solicitudes y mensajes...');
 
-  // Amistades aceptadas (generan chat por trigger)
   const acceptedPairs = [
     [0, 1],
     [0, 2],
@@ -204,8 +215,7 @@ async function main() {
   for (const [a, b] of acceptedPairs) {
     if (!created[a] || !created[b]) continue;
     await ensureFriendship(created[a].email, created[b].id, 'pending');
-    await sleep(400);
-    // el addressee acepta
+    await sleep(300);
     const { client, user } = await asUser(created[b].email);
     const { data: row } = await client
       .from('friendships')
@@ -220,10 +230,9 @@ async function main() {
         .eq('id', row.id);
     }
     await client.auth.signOut({ scope: 'local' });
-    await sleep(400);
+    await sleep(300);
   }
 
-  // Solicitudes pendientes hacia los primeros usuarios (para probar swipe/aceptar)
   const pendingPairs = [
     [3, 0],
     [4, 0],
@@ -237,10 +246,9 @@ async function main() {
   for (const [a, b] of pendingPairs) {
     if (!created[a] || !created[b]) continue;
     await ensureFriendship(created[a].email, created[b].id, 'pending');
-    await sleep(350);
+    await sleep(250);
   }
 
-  // Algunos "passed" para que no salgan todos en descubrir
   for (const [a, b] of [
     [0, 20],
     [1, 21],
@@ -248,36 +256,31 @@ async function main() {
   ]) {
     if (!created[a] || !created[b]) continue;
     await ensureFriendship(created[a].email, created[b].id, 'passed');
-    await sleep(300);
+    await sleep(250);
   }
 
-  // Mensajes en chats aceptados
   const { client: c0 } = await asUser(created[0].email);
-  const { data: chats } = await c0
-    .from('chats')
-    .select('id, friendship_id')
-    .limit(10);
+  const { data: chats } = await c0.from('chats').select('id, friendship_id').limit(10);
   await c0.auth.signOut({ scope: 'local' });
 
   if (chats?.length) {
     for (let i = 0; i < Math.min(chats.length, 4); i += 1) {
       const chatId = chats[i].id;
       await sendMessage(created[0].email, chatId, '¡Hola! ¿Cómo va todo?');
-      await sleep(300);
+      await sleep(250);
       const peer = created[i + 1] ?? created[1];
       await sendMessage(peer.email, chatId, `Hola ${created[0].name}, todo bien por acá.`);
-      await sleep(300);
+      await sleep(250);
     }
   }
 
   console.log('\nListo.');
   console.log(`Usuarios: ${created.length}`);
   console.log(`Contraseña de todos: ${PASSWORD}`);
-  console.log('Ejemplos para entrar:');
+  console.log('Ejemplos:');
   for (const u of created.slice(0, 5)) {
-    console.log(`  ${u.email}  (${u.name})`);
+    console.log(`  ${u.email} · ${u.gender} · busca ${u.lookingFor}`);
   }
-  console.log(`  ... hasta ${created[created.length - 1]?.email}`);
 }
 
 main().catch((error) => {

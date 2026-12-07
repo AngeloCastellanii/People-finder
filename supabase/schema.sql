@@ -12,12 +12,16 @@ create table if not exists public.profiles (
   email text not null,
   bio text not null default '' check (char_length(bio) <= 280),
   avatar_url text,
+  gender text not null default 'other' check (gender in ('female', 'male', 'other')),
+  looking_for text not null default 'both' check (looking_for in ('female', 'male', 'both')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
 alter table public.profiles add column if not exists bio text not null default '';
 alter table public.profiles add column if not exists avatar_url text;
+alter table public.profiles add column if not exists gender text not null default 'other';
+alter table public.profiles add column if not exists looking_for text not null default 'both';
 
 create table if not exists public.friendships (
   id uuid primary key default gen_random_uuid(),
@@ -61,8 +65,11 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  raw_gender text := lower(btrim(coalesce(new.raw_user_meta_data->>'gender', 'other')));
+  raw_looking text := lower(btrim(coalesce(new.raw_user_meta_data->>'looking_for', 'both')));
 begin
-  insert into public.profiles (id, name, email, bio, avatar_url)
+  insert into public.profiles (id, name, email, bio, avatar_url, gender, looking_for)
   values (
     new.id,
     case
@@ -74,7 +81,9 @@ begin
     end,
     new.email,
     coalesce(btrim(new.raw_user_meta_data->>'bio'), ''),
-    nullif(btrim(coalesce(new.raw_user_meta_data->>'avatar_url', '')), '')
+    nullif(btrim(coalesce(new.raw_user_meta_data->>'avatar_url', '')), ''),
+    case when raw_gender in ('female', 'male', 'other') then raw_gender else 'other' end,
+    case when raw_looking in ('female', 'male', 'both') then raw_looking else 'both' end
   )
   on conflict (id) do update
     set email = excluded.email,

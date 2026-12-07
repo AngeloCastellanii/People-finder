@@ -17,7 +17,8 @@
     "prettier": "prettier \"**/*.{ts,html}\"",
     "test": "pnpm run test:unit",
     "test:unit": "ng test --no-watch",
-    "test:unit:watch": "ng test --watch"
+    "test:unit:watch": "ng test --watch",
+    "seed": "node scripts/seed-users.mjs"
   },
   "private": true,
   "dependencies": {

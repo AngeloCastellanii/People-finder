@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { AuthService } from './auth.service';
 import { mapAuthError } from './auth-errors';
 import { mapFriendship, mapProfile } from './mappers';
+import { isMutualMatch } from './matching';
 import type { ActionResult, Friendship, Profile } from './models';
 import { isSupabaseConfigured, supabase } from './supabase';
 
@@ -47,7 +48,7 @@ export class FriendsService {
 
     return data
       .map((row) => mapProfile(row))
-      .filter((p): p is Profile => !!p && !excluded.has(p.id));
+      .filter((p): p is Profile => !!p && !excluded.has(p.id) && isMutualMatch(me, p));
   }
 
   async listFriends(): Promise<Profile[]> {

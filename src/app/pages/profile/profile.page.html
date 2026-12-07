@@ -39,6 +39,25 @@
         <label class="field-label" for="bio">Bio</label>
         <ion-textarea id="bio" formControlName="bio" rows="3" autoGrow="true"></ion-textarea>
       </div>
+
+      <div>
+        <span class="field-label">Tu género</span>
+        <ion-segment [value]="gender()" (ionChange)="onGender($event)">
+          <ion-segment-button value="female"><ion-label>Mujer</ion-label></ion-segment-button>
+          <ion-segment-button value="male"><ion-label>Hombre</ion-label></ion-segment-button>
+          <ion-segment-button value="other"><ion-label>Otro</ion-label></ion-segment-button>
+        </ion-segment>
+      </div>
+
+      <div>
+        <span class="field-label">Quiero conocer</span>
+        <ion-segment [value]="lookingFor()" (ionChange)="onLookingFor($event)">
+          <ion-segment-button value="female"><ion-label>Mujeres</ion-label></ion-segment-button>
+          <ion-segment-button value="male"><ion-label>Hombres</ion-label></ion-segment-button>
+          <ion-segment-button value="both"><ion-label>Ambos</ion-label></ion-segment-button>
+        </ion-segment>
+      </div>
+
       <div>
         <label class="field-label" for="password">Nueva contraseña (opcional)</label>
         <ion-input id="password" type="password" formControlName="password"></ion-input>

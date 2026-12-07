@@ -9,6 +9,8 @@ import {
   IonInput,
   IonItem,
   IonLabel,
+  IonSegment,
+  IonSegmentButton,
   IonTextarea,
   IonTitle,
   IonToggle,
@@ -16,6 +18,7 @@ import {
 } from '@ionic/angular';
 
 import { AuthService } from '../../core/auth.service';
+import type { Gender, LookingFor } from '../../core/models';
 import { ThemeService } from '../../core/theme.service';
 
 @Component({
@@ -33,6 +36,8 @@ import { ThemeService } from '../../core/theme.service';
     IonToggle,
     IonItem,
     IonLabel,
+    IonSegment,
+    IonSegmentButton,
   ],
 })
 export class ProfilePage {
@@ -48,6 +53,8 @@ export class ProfilePage {
   readonly busy = signal(false);
   readonly preview = signal<string | null>(null);
   readonly avatar = signal<File | null>(null);
+  readonly gender = signal<Gender>(this.auth.user()?.gender ?? 'other');
+  readonly lookingFor = signal<LookingFor>(this.auth.user()?.lookingFor ?? 'both');
   readonly form = this.forms.nonNullable.group({
     name: this.auth.user()?.name ?? '',
     email: this.auth.user()?.email ?? '',
@@ -68,6 +75,20 @@ export class ProfilePage {
     this.preview.set(file ? URL.createObjectURL(file) : null);
   }
 
+  onGender(event: Event): void {
+    const value = (event as CustomEvent<{ value?: string }>).detail.value;
+    if (value === 'female' || value === 'male' || value === 'other') {
+      this.gender.set(value);
+    }
+  }
+
+  onLookingFor(event: Event): void {
+    const value = (event as CustomEvent<{ value?: string }>).detail.value;
+    if (value === 'female' || value === 'male' || value === 'both') {
+      this.lookingFor.set(value);
+    }
+  }
+
   async save(): Promise<void> {
     if (this.busy()) {
       return;
@@ -77,6 +98,8 @@ export class ProfilePage {
     this.busy.set(true);
     const result = await this.auth.updateProfile({
       ...this.form.getRawValue(),
+      gender: this.gender(),
+      lookingFor: this.lookingFor(),
       avatar: this.avatar(),
     });
     this.busy.set(false);

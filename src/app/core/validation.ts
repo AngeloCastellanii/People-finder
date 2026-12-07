@@ -1,4 +1,5 @@
 import { LIMITS } from './limits';
+import type { Gender, LookingFor } from './models';
 import { normalizeText } from './text';
 
 export interface ValidationResult {
@@ -59,6 +60,22 @@ export function validateBio(value: string): ValidationResult {
     return { ok: false, error: `La bio no puede superar ${LIMITS.bio.max} caracteres.` };
   }
   return { ok: true };
+}
+
+export function validateGender(value: string): value is Gender {
+  return value === 'female' || value === 'male' || value === 'other';
+}
+
+export function validateLookingFor(value: string): value is LookingFor {
+  return value === 'female' || value === 'male' || value === 'both';
+}
+
+export function asGender(value: unknown): Gender {
+  return validateGender(String(value ?? '')) ? (value as Gender) : 'other';
+}
+
+export function asLookingFor(value: unknown): LookingFor {
+  return validateLookingFor(String(value ?? '')) ? (value as LookingFor) : 'both';
 }
 
 export function validateMessage(value: string, hasImage: boolean): ValidationResult {

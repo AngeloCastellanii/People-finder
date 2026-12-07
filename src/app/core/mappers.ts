@@ -1,4 +1,5 @@
 import type { ChatMessage, Friendship, FriendshipStatus, Profile } from './models';
+import { asGender, asLookingFor } from './validation';
 
 function asStatus(value: unknown): FriendshipStatus | null {
   return value === 'pending' ||
@@ -19,6 +20,8 @@ export function mapProfile(row: Record<string, unknown> | null | undefined): Pro
     email: typeof row['email'] === 'string' ? row['email'] : '',
     bio: typeof row['bio'] === 'string' ? row['bio'] : '',
     avatarUrl: typeof row['avatar_url'] === 'string' ? row['avatar_url'] : null,
+    gender: asGender(row['gender']),
+    lookingFor: asLookingFor(row['looking_for']),
   };
 }
 
