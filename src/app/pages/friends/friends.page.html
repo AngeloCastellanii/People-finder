@@ -1,0 +1,71 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Amigos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page stack">
+    <section>
+      <h2 style="margin:0 0 8px">Solicitudes</h2>
+      <p class="muted" style="margin:0 0 12px">Desliza derecha para aceptar, izquierda para rechazar.</p>
+
+      @if (loading()) {
+        <p class="muted">Cargando…</p>
+      } @else if (!incoming().length) {
+        <p class="muted">No tienes solicitudes pendientes.</p>
+      } @else {
+        @for (item of incoming(); track item.friendship.id) {
+          <div
+            class="request-row"
+            [ngStyle]="rowStyle(item.friendship.id)"
+            (pointerdown)="onDown(item.friendship.id, $event)"
+            (pointermove)="onMove(item.friendship.id, $event)"
+            (pointerup)="onUp(item.friendship.id)"
+            (pointercancel)="onUp(item.friendship.id)"
+          >
+            <img
+              class="avatar"
+              [src]="item.from.avatarUrl || 'assets/icon/avatar-placeholder.svg'"
+              [alt]="item.from.name"
+            />
+            <div class="info">
+              <h3>{{ item.from.name }}</h3>
+              <p>{{ item.from.bio || 'Quiere ser tu amigo' }}</p>
+            </div>
+            <ion-button size="small" fill="clear" color="danger" (click)="reject(item.friendship.id)">✕</ion-button>
+            <ion-button size="small" (click)="accept(item.friendship.id)">✓</ion-button>
+          </div>
+        }
+      }
+    </section>
+
+    <section>
+      <h2 style="margin:0 0 8px">Tus amigos</h2>
+      @if (!friendsList().length && !loading()) {
+        <p class="muted">Aún no tienes amigos. Ve a Descubrir.</p>
+      } @else {
+        <ion-list lines="none" class="chat-list">
+          @for (friend of friendsList(); track friend.id) {
+            <ion-item routerLink="/tabs/chats">
+              <img
+                slot="start"
+                class="avatar"
+                [src]="friend.avatarUrl || 'assets/icon/avatar-placeholder.svg'"
+                [alt]="friend.name"
+              />
+              <ion-label>
+                <h3>{{ friend.name }}</h3>
+                <p>{{ friend.bio || 'Sin bio' }}</p>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    </section>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </div>
+</ion-content>

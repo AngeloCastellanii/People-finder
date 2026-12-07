@@ -1,0 +1,42 @@
+:root {
+  --ion-font-family: 'Outfit', 'Segoe UI', sans-serif;
+  --ion-background-color: #f3faf8;
+  --ion-text-color: #102a27;
+  --ion-color-primary: #0f766e;
+  --ion-color-primary-rgb: 15, 118, 110;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0d685f;
+  --ion-color-primary-tint: #27847d;
+  --app-bar: #ffffff;
+  --app-card: #ffffff;
+  --app-muted: #4b6b66;
+  --app-border: #cfe4df;
+  --app-accent: #0b4f4a;
+  --app-danger: #b42318;
+  --app-success: #16794c;
+  --app-reject: #be123c;
+  --app-accept: #0f766e;
+  color-scheme: light;
+}
+
+.ion-palette-dark {
+  --ion-background-color: #0b1c1a;
+  --ion-text-color: #e7f6f2;
+  --ion-color-primary: #2dd4bf;
+  --ion-color-primary-rgb: 45, 212, 191;
+  --ion-color-primary-contrast: #06201c;
+  --ion-color-primary-contrast-rgb: 6, 32, 28;
+  --ion-color-primary-shade: #28baa8;
+  --ion-color-primary-tint: #42d8c5;
+  --app-bar: #0b1c1a;
+  --app-card: #14302c;
+  --app-muted: #9fc4bd;
+  --app-border: #2a4f49;
+  --app-accent: #99f6e4;
+  --app-danger: #fda29b;
+  --app-success: #6ce9a6;
+  --app-reject: #fda4af;
+  --app-accept: #5eead4;
+  color-scheme: dark;
+}

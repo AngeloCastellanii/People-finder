@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Descubrir</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page stack">
+    <p class="muted" style="margin:0;text-align:center">
+      Desliza a la derecha para aceptar · izquierda para rechazar
+    </p>
+
+    @if (loading()) {
+      <p class="empty">Buscando personas…</p>
+    } @else if (!current) {
+      <div class="empty">
+        <p>No hay más personas por ahora.</p>
+        <ion-button fill="outline" (click)="reload()">Actualizar</ion-button>
+      </div>
+    } @else {
+      <div
+        class="person-card"
+        [ngStyle]="cardStyle()"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp()"
+        (pointercancel)="onPointerUp()"
+      >
+        <img [src]="current.avatarUrl || 'assets/icon/avatar-placeholder.svg'" [alt]="current.name" />
+        <div class="meta">
+          <h2>{{ current.name }}</h2>
+          <p>{{ current.bio || 'Sin bio todavía' }}</p>
+        </div>
+      </div>
+
+      <div class="swipe-hint">
+        <span class="left">Rechazar</span>
+        <span class="right">Aceptar</span>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:8px">
+        <ion-button color="danger" fill="outline" (click)="decide(false)">✕</ion-button>
+        <ion-button (click)="decide(true)">♥</ion-button>
+      </div>
+    }
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </div>
+</ion-content>

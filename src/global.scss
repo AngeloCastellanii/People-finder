@@ -1,0 +1,276 @@
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+@import '@ionic/angular/css/palettes/dark.class.css';
+
+ion-toolbar {
+  --background: var(--app-bar);
+  --color: var(--ion-text-color);
+  --border-color: var(--app-border);
+}
+
+ion-title {
+  font-weight: 700;
+}
+
+ion-tab-bar {
+  --background: var(--app-bar);
+  --border: 1px solid var(--app-border);
+  --color: var(--app-muted);
+  --color-selected: var(--ion-color-primary);
+}
+
+ion-content {
+  --background: var(--ion-background-color);
+  --color: var(--ion-text-color);
+}
+
+ion-item {
+  --background: var(--app-card);
+  --color: var(--ion-text-color);
+  --border-color: var(--app-border);
+}
+
+.page,
+.form-page {
+  width: min(100%, 720px);
+  margin-inline: auto;
+  padding: 16px 16px 32px;
+}
+
+.form-page {
+  width: min(100%, 440px);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.muted {
+  color: var(--app-muted);
+}
+
+.error {
+  color: var(--app-danger);
+  font-weight: 600;
+}
+
+.notice {
+  color: var(--app-success);
+  font-weight: 600;
+}
+
+.avatar,
+.avatar-lg,
+.avatar-xl {
+  object-fit: cover;
+  border-radius: 999px;
+  background: var(--app-border);
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+}
+
+.avatar-lg {
+  width: 96px;
+  height: 96px;
+}
+
+.avatar-xl {
+  width: 160px;
+  height: 160px;
+}
+
+.brand {
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-align: center;
+  color: var(--ion-color-primary);
+}
+
+.brand-sub {
+  text-align: center;
+  color: var(--app-muted);
+  margin: 0;
+}
+
+.gate-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.person-card {
+  position: relative;
+  width: min(100%, 360px);
+  margin-inline: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--app-card);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 18px 40px rgba(15, 42, 39, 0.12);
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.person-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.person-card .meta {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 20px 18px 18px;
+  background: linear-gradient(transparent, rgba(8, 28, 26, 0.85));
+  color: #fff;
+}
+
+.person-card .meta h2 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.person-card .meta p {
+  margin: 0;
+  opacity: 0.92;
+}
+
+.swipe-hint {
+  display: flex;
+  justify-content: space-between;
+  width: min(100%, 360px);
+  margin: 16px auto 0;
+  font-weight: 700;
+}
+
+.swipe-hint .left {
+  color: var(--app-reject);
+}
+
+.swipe-hint .right {
+  color: var(--app-accept);
+}
+
+.chat-list ion-item {
+  --padding-start: 12px;
+  --inner-padding-end: 12px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--app-border);
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 12px;
+}
+
+.bubble {
+  max-width: 78%;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--app-card);
+  border: 1px solid var(--app-border);
+  align-self: flex-start;
+}
+
+.bubble.mine {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--ion-color-primary) 18%, var(--app-card));
+  border-color: color-mix(in srgb, var(--ion-color-primary) 35%, var(--app-border));
+}
+
+.bubble img {
+  display: block;
+  max-width: 100%;
+  border-radius: 12px;
+  margin-bottom: 6px;
+}
+
+.bubble .time {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--app-muted);
+}
+
+.composer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--app-border);
+  background: var(--app-bar);
+}
+
+.composer input[type='text'] {
+  flex: 1;
+  border: 1px solid var(--app-border);
+  background: var(--app-card);
+  color: var(--ion-text-color);
+  border-radius: 999px;
+  padding: 10px 14px;
+  font: inherit;
+}
+
+.hidden-file {
+  display: none;
+}
+
+.empty {
+  text-align: center;
+  color: var(--app-muted);
+  padding: 40px 16px;
+}
+
+.request-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-card);
+  margin-bottom: 10px;
+  touch-action: pan-y;
+}
+
+.request-row .info {
+  flex: 1;
+  min-width: 0;
+}
+
+.request-row h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.request-row p {
+  margin: 2px 0 0;
+  color: var(--app-muted);
+  font-size: 0.85rem;
+}

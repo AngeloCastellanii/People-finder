@@ -1,0 +1,52 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/chats"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ peer()?.name || 'Chat' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+    <div class="messages">
+      @for (msg of messages(); track msg.id) {
+        <div class="bubble" [class.mine]="msg.senderId === me()?.id">
+          @if (msg.imageUrl) {
+            <img [src]="msg.imageUrl" alt="Imagen enviada" />
+          }
+          @if (msg.body) {
+            <div>{{ msg.body }}</div>
+          }
+          <span class="time">{{ formatTime(msg.createdAt) }}</span>
+        </div>
+      } @empty {
+        <p class="empty">Escribe el primer mensaje. Llega en vivo por WebSocket.</p>
+      }
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer>
+  @if (preview()) {
+    <div style="padding:8px 12px;display:flex;gap:8px;align-items:center;background:var(--app-bar)">
+      <img [src]="preview()" alt="Vista previa" style="width:56px;height:56px;object-fit:cover;border-radius:8px" />
+      <ion-button size="small" fill="clear" color="danger" (click)="clearImage()">Quitar</ion-button>
+    </div>
+  }
+  @if (error()) {
+    <p class="error" style="padding:0 12px;margin:4px 0">{{ error() }}</p>
+  }
+  <div class="composer">
+    <input id="chat-image" class="hidden-file" type="file" accept="image/*" (change)="onImage($event)" />
+    <ion-button type="button" fill="clear" (click)="pickImage()">📷</ion-button>
+    <input
+      type="text"
+      [ngModel]="body()"
+      (ngModelChange)="body.set($event)"
+      placeholder="Mensaje…"
+      (keydown.enter)="send()"
+    />
+    <ion-button type="button" (click)="send()" [disabled]="busy()">Enviar</ion-button>
+  </div>
+</ion-footer>

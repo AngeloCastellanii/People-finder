@@ -1,0 +1,32 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Chats</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+    @if (loading()) {
+      <p class="empty">Cargando chats…</p>
+    } @else if (!items().length) {
+      <p class="empty">Cuando aceptes una amistad, el chat aparecerá aquí.</p>
+    } @else {
+      <ion-list lines="none" class="chat-list">
+        @for (chat of items(); track chat.chatId) {
+          <ion-item [routerLink]="['/tabs/chat', chat.chatId]">
+            <img
+              slot="start"
+              class="avatar"
+              [src]="chat.friend.avatarUrl || 'assets/icon/avatar-placeholder.svg'"
+              [alt]="chat.friend.name"
+            />
+            <ion-label>
+              <h3>{{ chat.friend.name }}</h3>
+              <p>{{ chat.lastMessage || 'Sin mensajes todavía' }}</p>
+            </ion-label>
+          </ion-item>
+        }
+      </ion-list>
+    }
+  </div>
+</ion-content>

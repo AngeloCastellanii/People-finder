@@ -1,0 +1,62 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="form-page stack">
+    <div style="text-align:center">
+      <img
+        class="avatar-lg"
+        [src]="preview() || user()?.avatarUrl || 'assets/icon/avatar-placeholder.svg'"
+        alt="Foto de perfil"
+      />
+      <div style="margin-top:10px">
+        <input id="profile-avatar" class="hidden-file" type="file" accept="image/*" (change)="onAvatar($event)" />
+        <ion-button type="button" fill="outline" size="small" (click)="pickAvatar()">Cambiar foto</ion-button>
+      </div>
+    </div>
+
+    <ion-item lines="none">
+      <ion-label>Tema oscuro</ion-label>
+      <ion-toggle
+        [checked]="theme.dark()"
+        (ionChange)="theme.setDark($any($event).detail.checked)"
+      ></ion-toggle>
+    </ion-item>
+
+    <form class="stack" [formGroup]="form" (ngSubmit)="save()">
+      <div>
+        <label class="field-label" for="name">Nombre</label>
+        <ion-input id="name" formControlName="name"></ion-input>
+      </div>
+      <div>
+        <label class="field-label" for="email">Correo</label>
+        <ion-input id="email" type="email" formControlName="email"></ion-input>
+      </div>
+      <div>
+        <label class="field-label" for="bio">Bio</label>
+        <ion-textarea id="bio" formControlName="bio" rows="3" autoGrow="true"></ion-textarea>
+      </div>
+      <div>
+        <label class="field-label" for="password">Nueva contraseña (opcional)</label>
+        <ion-input id="password" type="password" formControlName="password"></ion-input>
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+      @if (notice()) {
+        <p class="notice">{{ notice() }}</p>
+      }
+
+      <ion-button expand="block" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Guardando…' : 'Guardar cambios' }}
+      </ion-button>
+    </form>
+
+    <ion-button expand="block" fill="outline" (click)="logout()">Cerrar sesión</ion-button>
+    <ion-button expand="block" fill="clear" color="danger" (click)="deleteAccount()">Borrar cuenta</ion-button>
+  </div>
+</ion-content>

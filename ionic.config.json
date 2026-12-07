@@ -1,0 +1,7 @@
+{
+  "name": "Círculo",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
