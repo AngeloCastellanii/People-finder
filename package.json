@@ -18,7 +18,9 @@
     "test": "pnpm run test:unit",
     "test:unit": "ng test --no-watch",
     "test:unit:watch": "ng test --watch",
-    "seed": "node scripts/seed-users.mjs"
+    "seed": "node scripts/seed-users.mjs",
+    "seed:chats": "node scripts/seed-conversations.mjs",
+    "seed:all": "node scripts/seed-users.mjs && node scripts/seed-conversations.mjs"
   },
   "private": true,
   "dependencies": {
